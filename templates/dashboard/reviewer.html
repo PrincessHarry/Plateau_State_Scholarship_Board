@@ -1,0 +1,65 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Review Queue{% endblock %}
+{% block page_subtitle %}Applications awaiting your review{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-2.5 text-sm">
+  <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <p class="text-blue-700 text-xs">You can review and score applications, and make approve/reject recommendations. All submitted and in-review applications appear here.</p>
+</div>
+
+<div class="card">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="font-semibold text-slate-800 text-sm">Applications ({{ applications|length }})</h3>
+  </div>
+  {% if applications %}
+  <div class="overflow-x-auto">
+    <table class="data-table w-full">
+      <thead>
+        <tr>
+          <th>Applicant</th>
+          <th>Scholarship</th>
+          <th>Status</th>
+          <th>CGPA</th>
+          <th>Institution</th>
+          <th>Submitted</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>
+            <p class="font-semibold text-slate-800 text-xs">{{ app.applicant.full_name }}</p>
+            <p class="text-[10px] text-slate-400">{{ app.applicant.email }}</p>
+          </td>
+          <td>
+            <p class="text-xs text-slate-700 font-medium">{{ app.scholarship.title|truncatechars:30 }}</p>
+            <p class="text-xs text-green-700 font-bold">₦{{ app.scholarship.amount|floatformat:0 }}</p>
+          </td>
+          <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td class="font-mono text-xs font-semibold {% with app.applicant.applicant_profile as p %}{% if p.cgpa %}{% if p.cgpa >= 4.0 %}text-green-700{% elif p.cgpa >= 3.0 %}text-yellow-600{% else %}text-red-500{% endif %}{% endif %}{% endwith %}">
+            {% with app.applicant.applicant_profile as p %}{{ p.cgpa|default:"—" }}{% endwith %}
+          </td>
+          <td class="text-xs text-slate-500">{% with app.applicant.applicant_profile as p %}{{ p.institution|default:"—"|truncatechars:20 }}{% endwith %}</td>
+          <td class="text-xs text-slate-400">{{ app.created_at|date:"M d, Y" }}</td>
+          <td class="text-right">
+            <a href="{% url 'dashboard:review_application' app.pk %}" class="btn-primary text-xs py-1.5 px-3">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Review
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-14">
+    <svg class="w-12 h-12 text-slate-200 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+    <p class="text-slate-400 text-sm">No applications in the review queue.</p>
+    <p class="text-slate-300 text-xs mt-1">New applications will appear here when students submit them.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

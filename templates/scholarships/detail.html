@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ scholarship.title }} – Plateau State Scholarship Board{% endblock %}
+
+{% block body %}
+<nav class="bg-white border-b border-slate-100 sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+    <a href="{% url 'scholarships:list' %}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary-700 transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      All Scholarships
+    </a>
+    {% if user.is_authenticated and user.is_admin_user %}
+    <a href="{% url 'scholarships:edit' scholarship.slug %}" class="btn-secondary text-sm py-1.5">Edit</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-6 py-10">
+  <!-- Header -->
+  <div class="card mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-primary-100 text-primary-700 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div>
+          <span class="badge badge-{{ scholarship.status }} mb-2">{{ scholarship.get_status_display }}</span>
+          <h1 class="font-display text-2xl font-bold text-slate-900">{{ scholarship.title }}</h1>
+          <p class="text-sm text-slate-500 mt-1">{{ scholarship.get_scholarship_type_display }}</p>
+        </div>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="text-3xl font-bold text-primary-700">₦{{ scholarship.amount|floatformat:0 }}</p>
+        <p class="text-xs text-slate-400 mt-1">Award Value</p>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="grid grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl">
+      <div class="text-center">
+        {% if scholarship.slots == 0 %}
+        <p class="font-bold text-slate-800">Open to all</p>
+        <p class="text-xs text-slate-500 mt-0.5">Eligible Plateau State students</p>
+        {% else %}
+        <p class="font-bold text-slate-800">{{ scholarship.slots }}</p>
+        <p class="text-xs text-slate-500 mt-0.5">Available Slots</p>
+        {% endif %}
+      </div>
+      <div class="text-center border-x border-slate-200">
+        <p class="font-bold text-slate-800">{{ scholarship.applications_count }}</p>
+        <p class="text-xs text-slate-500 mt-0.5">Applications</p>
+      </div>
+      <div class="text-center">
+        <p class="font-bold text-slate-800">{{ scholarship.application_deadline|date:"M d, Y" }}</p>
+        <p class="text-xs text-slate-500 mt-0.5">Deadline</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="md:col-span-2 space-y-6">
+      <!-- Description -->
+      <div class="card">
+        <h3 class="font-semibold text-slate-800 mb-3">About this Scholarship</h3>
+        <p class="text-slate-600 leading-relaxed text-sm">{{ scholarship.description }}</p>
+      </div>
+
+      <!-- Eligibility -->
+      <div class="card">
+        <h3 class="font-semibold text-slate-800 mb-4">Eligibility Criteria</h3>
+        <div class="space-y-3">
+          {% if scholarship.min_cgpa %}
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-green-100 text-green-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div><p class="text-sm font-medium text-slate-800">Minimum CGPA</p><p class="text-xs text-slate-500">Applicant must have at least {{ scholarship.min_cgpa }} CGPA</p></div>
+          </div>
+          {% endif %}
+          {% if scholarship.eligible_states %}
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg>
+            </div>
+            <div><p class="text-sm font-medium text-slate-800">State Restriction</p><p class="text-xs text-slate-500">Open to students from: {{ scholarship.eligible_states|join:", " }}</p></div>
+          </div>
+          {% else %}
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-green-100 text-green-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div><p class="text-sm font-medium text-slate-800">State of Origin</p><p class="text-xs text-slate-500">Open to all Nigerian states</p></div>
+          </div>
+          {% endif %}
+          {% if scholarship.eligible_levels %}
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+            </div>
+            <div><p class="text-sm font-medium text-slate-800">Eligible Levels</p><p class="text-xs text-slate-500">{{ scholarship.eligible_levels|join:", " }}</p></div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: apply -->
+    <div class="space-y-4">
+      <div class="card text-center border-2 {% if scholarship.is_open %}border-primary-200 bg-primary-50/30{% else %}border-slate-200{% endif %}">
+        {% if scholarship.is_open %}
+          {% if user.is_authenticated %}
+            {% if user_applied %}
+            <div class="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <p class="font-semibold text-green-700 mb-1">Already Applied</p>
+            <p class="text-xs text-slate-500 mb-4">You have submitted an application for this scholarship.</p>
+            <a href="{% url 'applications:my_applications' %}" class="btn-secondary w-full justify-center text-sm">View My Applications</a>
+            {% else %}
+            <div class="w-12 h-12 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="font-semibold text-slate-800 mb-1">Apply Now</p>
+            <p class="text-xs text-slate-500 mb-4">Deadline: {{ scholarship.application_deadline|date:"M d, Y" }}</p>
+            <a href="{% url 'applications:apply' scholarship.slug %}" class="btn-primary w-full justify-center text-sm">Start Application</a>
+            {% endif %}
+          {% else %}
+          <p class="font-semibold text-slate-800 mb-2">Log In to Apply</p>
+          <p class="text-xs text-slate-500 mb-4">Create an account or sign in to apply for this scholarship.</p>
+          <a href="{% url 'accounts:register' %}" class="btn-primary w-full justify-center text-sm mb-2">Create Account</a>
+          <a href="{% url 'accounts:login' %}" class="btn-secondary w-full justify-center text-sm">Sign In</a>
+          {% endif %}
+        {% else %}
+        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </div>
+        <p class="font-semibold text-slate-600 mb-1">Applications Closed</p>
+        <p class="text-xs text-slate-400">This scholarship is not currently accepting applications.</p>
+        {% endif %}
+      </div>
+
+      <div class="card text-sm">
+        <h4 class="font-semibold text-slate-700 mb-3">Key Dates</h4>
+        <div class="space-y-2">
+          <div class="flex justify-between"><span class="text-slate-400">Opens</span><span class="font-medium">{{ scholarship.application_start_date|date:"M d, Y" }}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Closes</span><span class="font-medium">{{ scholarship.application_deadline|date:"M d, Y" }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

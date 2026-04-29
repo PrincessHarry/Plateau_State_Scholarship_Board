@@ -1,0 +1,66 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{% if scholarship %}Editing: {{ scholarship.title }}{% else %}Create a new scholarship{% endif %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-2xl">
+  <form method="post">
+    {% csrf_token %}
+    <div class="card space-y-5">
+      <h3 class="font-semibold text-slate-800 pb-3 border-b border-slate-100">Scholarship Details</h3>
+
+      <div>
+        <label class="form-label">Scholarship Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<p class="text-red-500 text-xs mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="form-label">Description *</label>
+        {{ form.description }}
+      </div>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="form-label">Type</label>
+          {{ form.scholarship_type }}
+        </div>
+        <div>
+          <label class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="form-label">Award Amount (₦)</label>
+          {{ form.amount }}
+        </div>
+        <div>
+          <label class="form-label">Number of Slots</label>
+          {{ form.slots }}
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Minimum CGPA (optional)</label>
+        {{ form.min_cgpa }}
+      </div>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="form-label">Application Opens</label>
+          {{ form.application_start_date }}
+        </div>
+        <div>
+          <label class="form-label">Application Deadline</label>
+          {{ form.application_deadline }}
+        </div>
+      </div>
+
+      <div class="pt-4 flex gap-3">
+        <button type="submit" class="btn-primary">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          {% if scholarship %}Update Scholarship{% else %}Create Scholarship{% endif %}
+        </button>
+        <a href="{% url 'dashboard:admin_home' %}" class="btn-secondary">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

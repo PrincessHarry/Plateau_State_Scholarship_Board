@@ -1,0 +1,188 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Review Application{% endblock %}
+{% block page_subtitle %}{{ application.applicant.full_name }} — {{ application.scholarship.title }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <a href="{% if request.user.is_reviewer and not request.user.is_admin_user %}{% url 'dashboard:reviewer_home' %}{% else %}{% url 'dashboard:admin_home' %}{% endif %}"
+     class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-green-700 transition-colors">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back
+  </a>
+</div>
+
+<!-- Status bar -->
+<div class="card mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-800 flex items-center justify-center text-lg font-bold font-display shrink-0">
+      {{ application.applicant.first_name|first|upper }}{{ application.applicant.last_name|first|upper }}
+    </div>
+    <div>
+      <h2 class="font-bold text-slate-800">{{ application.applicant.full_name }}</h2>
+      <p class="text-xs text-slate-400">{{ application.applicant.email }}</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="badge badge-{{ application.status }} text-xs px-3 py-1.5">{{ application.get_status_display }}</span>
+    <span class="text-xs text-slate-400">Applied {{ application.created_at|date:"M d, Y" }}</span>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-5 gap-5">
+  <!-- Left: applicant details + actions -->
+  <div class="lg:col-span-3 space-y-5">
+
+    <!-- Personal info -->
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 text-sm mb-4 pb-3 border-b border-slate-100">Personal Information</h3>
+      {% with application.applicant.applicant_profile as p %}
+      {% if p %}
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div><p class="text-slate-400 mb-0.5">Full Name</p><p class="font-semibold text-slate-800">{{ application.applicant.full_name }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Email</p><p class="font-semibold text-slate-800">{{ application.applicant.email }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Phone</p><p class="font-semibold text-slate-800">{{ application.applicant.phone_number|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Date of Birth</p><p class="font-semibold text-slate-800">{{ p.date_of_birth|date:"M d, Y"|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">State of Origin</p><p class="font-semibold text-slate-800">{{ p.get_state_of_origin_display }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">LGA</p><p class="font-semibold text-slate-800">{{ p.lga|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">NIN</p><p class="font-mono font-semibold text-slate-800">{{ p.nin|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Gender</p><p class="font-semibold text-slate-800">{{ p.get_gender_display|default:"—" }}</p></div>
+      </div>
+      {% else %}<p class="text-slate-400 text-sm">Profile not completed</p>{% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- Academic info -->
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 text-sm mb-4 pb-3 border-b border-slate-100">Academic Information</h3>
+      {% with application.applicant.applicant_profile as p %}
+      {% if p %}
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div><p class="text-slate-400 mb-0.5">Institution</p><p class="font-semibold text-slate-800">{{ p.institution|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Department</p><p class="font-semibold text-slate-800">{{ p.department|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Course</p><p class="font-semibold text-slate-800">{{ p.course_of_study|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Level</p><p class="font-semibold text-slate-800">{{ p.current_level|default:"—" }}</p></div>
+        <div><p class="text-slate-400 mb-0.5">Matric No.</p><p class="font-mono font-semibold text-slate-800">{{ p.matric_number|default:"—" }}</p></div>
+        <div>
+          <p class="text-slate-400 mb-0.5">CGPA</p>
+          <p class="font-bold text-lg {% if p.cgpa %}{% if p.cgpa >= 4.0 %}text-green-700{% elif p.cgpa >= 3.0 %}text-yellow-600{% else %}text-red-500{% endif %}{% endif %}">
+            {{ p.cgpa|default:"—" }}
+          </p>
+          {% if application.scholarship.min_cgpa %}<p class="text-[10px] text-slate-400">Min. required: {{ application.scholarship.min_cgpa }}</p>{% endif %}
+        </div>
+      </div>
+      {% endif %}{% endwith %}
+    </div>
+
+    <!-- Personal statement -->
+    {% if application.personal_statement %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 text-sm mb-3">Personal Statement</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">{{ application.personal_statement }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Admin/reviewer decision -->
+    <div class="card border border-slate-200">
+      <h3 class="font-semibold text-slate-800 text-sm mb-4">Decision</h3>
+      {% if application.admin_comment %}
+      <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg mb-4 text-xs text-slate-600">
+        <p class="text-slate-400 text-[10px] uppercase tracking-wide font-semibold mb-1">Previous Note</p>
+        {{ application.admin_comment }}
+      </div>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label">Comment / Reason</label>
+          <textarea name="comment" rows="3" class="form-input text-xs" placeholder="Add a note about this decision…"></textarea>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {% if application.status == 'submitted' %}
+          <button type="submit" name="action" value="review" class="btn-secondary text-xs py-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Mark Under Review
+          </button>
+          {% endif %}
+          {% if application.status == 'submitted' or application.status == 'under_review' %}
+          <button type="submit" name="action" value="approve" class="btn-primary text-xs py-2 bg-green-700" onclick="return confirm('Approve this application?')">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Approve
+          </button>
+          <button type="submit" name="action" value="reject" class="btn-danger text-xs py-2" onclick="return confirm('Reject this application?')">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject
+          </button>
+          {% endif %}
+          {% if application.status == 'approved' and request.user.is_admin_user %}
+          <a href="{% url 'awards:list' %}" class="btn-primary text-xs py-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+            Go to Payments
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Timeline -->
+    {% if timeline %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 text-sm mb-4">Application Timeline</h3>
+      <div class="relative pl-4 space-y-4 before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-px before:bg-slate-200">
+        {% for event in timeline %}
+        <div class="relative">
+          <div class="absolute -left-[1.125rem] top-1 w-3 h-3 rounded-full border-2 border-white
+            {% if event.status == 'approved' or event.status == 'paid' %}bg-green-500{% elif event.status == 'rejected' %}bg-red-400{% else %}bg-blue-400{% endif %}"></div>
+          <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">{{ event.status|title }}</p>
+          {% if event.note %}<p class="text-xs text-slate-600 mt-0.5">{{ event.note }}</p>{% endif %}
+          <p class="text-[10px] text-slate-400 mt-0.5">{{ event.created_at|date:"M d, Y H:i" }}{% if event.created_by %} · {{ event.created_by.full_name }}{% endif %}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right: documents + scholarship -->
+  <div class="lg:col-span-2 space-y-4">
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 text-sm mb-4 pb-3 border-b border-slate-100">
+        Documents ({{ documents.count }})
+      </h3>
+      {% if documents %}
+      <div class="space-y-2">
+        {% for doc in documents %}
+        <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 hover:border-green-200 transition-colors">
+          <div class="w-8 h-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold text-slate-800 truncate">{{ doc.get_document_type_display }}</p>
+            <p class="text-[10px] text-slate-400">{{ doc.uploaded_at|date:"M d, Y" }}</p>
+          </div>
+          <a href="{{ doc.file.url }}" target="_blank" class="shrink-0 text-green-700 hover:text-green-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-6">
+        <svg class="w-8 h-8 text-slate-200 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+        <p class="text-xs text-slate-400">No documents uploaded</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card text-xs">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Scholarship Details</h3>
+      <div class="space-y-2">
+        <div><p class="text-slate-400">Title</p><p class="font-semibold text-slate-800 mt-0.5">{{ application.scholarship.title }}</p></div>
+        <div><p class="text-slate-400">Award Value</p><p class="font-bold text-green-700 text-lg mt-0.5">₦{{ application.scholarship.amount|floatformat:0 }}</p></div>
+        <div><p class="text-slate-400">Type</p><p class="font-semibold text-slate-800 mt-0.5">{{ application.scholarship.get_scholarship_type_display }}</p></div>
+        <div><p class="text-slate-400">Deadline</p><p class="font-semibold text-slate-800 mt-0.5">{{ application.scholarship.application_deadline|date:"M d, Y" }}</p></div>
+        {% if application.scholarship.min_cgpa %}<div><p class="text-slate-400">Min. CGPA</p><p class="font-semibold text-slate-800 mt-0.5">{{ application.scholarship.min_cgpa }}</p></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

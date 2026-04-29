@@ -1,0 +1,89 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Manage scholarships, applications and payments{% endblock %}
+
+{% block dashboard_content %}
+<!-- Stats -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Applicants</p><p class="text-2xl font-bold text-slate-800">{{ stats.total_applicants }}</p></div>
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Pending Review</p><p class="text-2xl font-bold text-yellow-600">{{ stats.pending }}</p></div>
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Approved</p><p class="text-2xl font-bold text-green-700">{{ stats.approved }}</p></div>
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Disbursed</p><p class="text-lg font-bold text-green-700">₦{{ stats.total_disbursed|floatformat:0 }}</p></div>
+</div>
+
+<!-- Applications table -->
+<div class="card mb-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <h3 class="font-semibold text-slate-800 text-sm">All Applications</h3>
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="{% url 'dashboard:export_applications' %}" class="btn-secondary text-xs py-1.5 px-3">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </a>
+      <a href="{% url 'scholarships:create' %}" class="btn-primary text-xs py-1.5 px-3">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Scholarship
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" class="flex flex-wrap gap-2 mb-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search applicant…" class="form-input flex-1 min-w-40 py-2 text-xs" />
+    <select name="status" class="form-input py-2 text-xs w-auto">
+      <option value="">All Statuses</option>
+      {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="scholarship" class="form-input py-2 text-xs w-auto">
+      <option value="">All Scholarships</option>
+      {% for s in scholarships %}<option value="{{ s.id }}" {% if scholarship_filter == s.id|stringformat:"s" %}selected{% endif %}>{{ s.title|truncatechars:30 }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn-primary text-xs py-2 px-4">Filter</button>
+    <a href="{% url 'dashboard:admin_home' %}" class="btn-secondary text-xs py-2 px-4">Clear</a>
+  </form>
+
+  <div class="overflow-x-auto">
+    <table class="data-table w-full">
+      <thead><tr><th>Applicant</th><th>Scholarship</th><th>Status</th><th>CGPA</th><th>Submitted</th><th class="text-right">Action</th></tr></thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><p class="font-medium text-slate-800 text-xs">{{ app.applicant.full_name }}</p><p class="text-xs text-slate-400">{{ app.applicant.email }}</p></td>
+          <td><p class="text-xs text-slate-700">{{ app.scholarship.title|truncatechars:28 }}</p><p class="text-xs text-green-700 font-semibold">₦{{ app.scholarship.amount|floatformat:0 }}</p></td>
+          <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td class="font-mono text-xs text-slate-600">{% with app.applicant.applicant_profile as p %}{{ p.cgpa|default:"—" }}{% endwith %}</td>
+          <td class="text-xs text-slate-400">{{ app.created_at|date:"M d, Y" }}</td>
+          <td class="text-right"><a href="{% url 'dashboard:review_application' app.pk %}" class="text-xs text-green-700 font-semibold hover:underline">Review</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-10 text-slate-400 text-sm">No applications found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Scholarships grid -->
+<div class="card">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="font-semibold text-slate-800 text-sm">Scholarship Overview</h3>
+    <a href="{% url 'scholarships:list' %}" class="text-xs text-green-700 font-medium hover:underline">View All</a>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    {% for s in scholarships|slice:":6" %}
+    <div class="p-3 border border-slate-100 rounded-xl hover:border-green-200 hover:bg-green-50/30 transition-all">
+      <div class="flex items-center justify-between mb-1.5"><span class="badge badge-{{ s.status }}">{{ s.get_status_display }}</span><span class="text-xs text-slate-400">{{ s.slots }} slots</span></div>
+      <p class="font-semibold text-slate-800 text-xs mb-0.5">{{ s.title|truncatechars:40 }}</p>
+      <p class="text-green-700 font-bold text-sm">₦{{ s.amount|floatformat:0 }}</p>
+      <p class="text-[10px] text-slate-400 mb-2">Deadline: {{ s.application_deadline|date:"M d, Y" }}</p>
+      <div class="flex gap-2"><a href="{% url 'scholarships:detail' s.slug %}" class="text-xs text-green-700 hover:underline">View</a><span class="text-slate-200">|</span><a href="{% url 'scholarships:edit' s.slug %}" class="text-xs text-slate-500 hover:underline">Edit</a></div>
+    </div>
+    {% empty %}
+    <div class="sm:col-span-3 text-center py-8 text-slate-400 text-sm">
+      <p class="mb-3">No scholarships yet.</p>
+      <a href="{% url 'scholarships:create' %}" class="btn-primary text-xs">Create First Scholarship</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "dashboard_base.html" %}
+{% load static %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}Manage your information{% endblock %}
+
+{% block dashboard_content %}
+{% if profile.profile_completion < 80 and not is_reviewer %}
+<div class="mb-5 p-4 bg-yellow-50 border border-yellow-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <div class="flex items-start gap-2.5">
+    <svg class="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <div>
+      <p class="text-sm font-semibold text-yellow-800">Profile {{ profile.profile_completion }}% complete</p>
+      <p class="text-xs text-yellow-700 mt-0.5">Complete your profile to be eligible for scholarships.</p>
+    </div>
+  </div>
+  <div class="w-full sm:w-32 bg-yellow-200 rounded-full h-1.5 shrink-0">
+    <div class="bg-yellow-500 h-1.5 rounded-full" style="width:{{ profile.profile_completion }}%"></div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Tabs -->
+<div class="flex gap-1 bg-slate-100 p-1 rounded-xl mb-5 w-fit overflow-x-auto">
+  <button onclick="showTab('personal')" id="tab-personal" class="tab-btn active px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap">Personal Info</button>
+  {% if not is_reviewer %}
+  <button onclick="showTab('academic')" id="tab-academic" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap">Academic Info</button>
+  <button onclick="showTab('banking')" id="tab-banking" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap">Banking Details</button>
+  {% endif %}
+</div>
+
+<!-- Personal Tab -->
+<div id="panel-personal" class="tab-panel">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}<input type="hidden" name="section" value="personal" />
+    <div class="grid lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 card">
+        <h3 class="font-semibold text-slate-800 mb-5 pb-3 border-b border-slate-100 text-sm">Personal Information</h3>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="form-label">First Name</label>{{ user_form.first_name }}</div>
+          <div><label class="form-label">Last Name</label>{{ user_form.last_name }}</div>
+          <div>
+            <label class="form-label">Phone Number</label>
+            {{ user_form.phone_number }}
+            {% if user_form.phone_number.errors %}<p class="text-red-500 text-xs mt-1">{{ user_form.phone_number.errors.0 }}</p>{% endif %}
+          </div>
+          <div><label class="form-label">Date of Birth</label>{{ personal_form.date_of_birth }}</div>
+          <div><label class="form-label">Gender</label>{{ personal_form.gender }}</div>
+          {% if not is_reviewer %}
+          <div><label class="form-label">Marital Status</label>{{ personal_form.marital_status }}</div>
+          <div><label class="form-label">State of Origin</label>{{ personal_form.state_of_origin }}</div>
+          {% endif %}
+          <div><label class="form-label">LGA</label>{{ personal_form.lga }}</div>
+          <div class="sm:col-span-2"><label class="form-label">Address</label>{{ personal_form.address }}</div>
+          {% if not is_reviewer %}
+          <div class="sm:col-span-2"><label class="form-label">NIN</label>{{ personal_form.nin }}</div>
+          {% endif %}
+          <div class="sm:col-span-2"><label class="form-label">Bio</label>{{ personal_form.bio }}</div>
+        </div>
+        <div class="mt-5 flex justify-end"><button type="submit" class="btn-primary text-sm">Save Personal Info</button></div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="card">
+          <h4 class="font-semibold text-slate-700 mb-3 text-xs uppercase tracking-wide">Account Details</h4>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-slate-400 text-xs">Email</span><span class="font-medium text-slate-700 text-xs truncate max-w-[160px]">{{ request.user.email }}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400 text-xs">Role</span>
+              <span class="text-xs px-2 py-0.5 rounded-full {% if request.user.is_admin_user %}bg-purple-100 text-purple-700{% elif request.user.is_reviewer %}bg-blue-100 text-blue-700{% else %}bg-green-100 text-green-700{% endif %} font-semibold capitalize">
+                {% if request.user.is_admin_user %}Admin{% elif request.user.is_reviewer %}Reviewer{% else %}Applicant{% endif %}
+              </span>
+            </div>
+            <div class="flex justify-between"><span class="text-slate-400 text-xs">Joined</span><span class="font-medium text-slate-700 text-xs">{{ request.user.date_joined|date:"M Y" }}</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 class="font-semibold text-slate-700 mb-3 text-xs uppercase tracking-wide">Profile Photo</h4>
+          <div class="flex flex-col items-center gap-3">
+            {% if profile.profile_picture %}
+              <img src="{{ profile.profile_picture.url }}" alt="Profile" class="w-16 h-16 rounded-full object-cover border-2 border-green-100" />
+            {% else %}
+              <div class="w-16 h-16 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xl font-bold">
+                {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+              </div>
+            {% endif %}
+            <div class="w-full"><label class="form-label text-xs">Upload Photo</label>{{ personal_form.profile_picture }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% if not is_reviewer %}
+<!-- Academic Tab -->
+<div id="panel-academic" class="tab-panel hidden">
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="section" value="academic" />
+    <div class="card max-w-2xl">
+      <h3 class="font-semibold text-slate-800 mb-5 pb-3 border-b border-slate-100 text-sm">Academic Information</h3>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2"><label class="form-label">Institution Name</label>{{ academic_form.institution }}</div>
+        <div><label class="form-label">Faculty</label>{{ academic_form.faculty }}</div>
+        <div><label class="form-label">Department</label>{{ academic_form.department }}</div>
+        <div class="sm:col-span-2"><label class="form-label">Course of Study</label>{{ academic_form.course_of_study }}</div>
+        <div><label class="form-label">Matric Number</label>{{ academic_form.matric_number }}</div>
+        <div><label class="form-label">Current Level</label>{{ academic_form.current_level }}</div>
+        <div><label class="form-label">CGPA (out of 5.0)</label>{{ academic_form.cgpa }}</div>
+        <div><label class="form-label">Admission Year</label>{{ academic_form.admission_year }}</div>
+        <div><label class="form-label">Expected Graduation</label>{{ academic_form.expected_graduation_year }}</div>
+      </div>
+      <div class="mt-5 flex justify-end"><button type="submit" class="btn-primary text-sm">Save Academic Info</button></div>
+    </div>
+  </form>
+</div>
+
+<!-- Banking Tab -->
+<div id="panel-banking" class="tab-panel hidden">
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="section" value="banking" />
+    <div class="card max-w-md">
+      <h3 class="font-semibold text-slate-800 mb-5 pb-3 border-b border-slate-100 text-sm">Banking Details</h3>
+      <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl mb-5 flex items-start gap-2">
+        <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p class="text-xs text-blue-700">Banking details are used exclusively for scholarship payment disbursement. Ensure accuracy.</p>
+      </div>
+      <div class="space-y-4">
+        <div><label class="form-label">Bank Name</label>{{ banking_form.bank_name }}</div>
+        <div><label class="form-label">Account Number</label>{{ banking_form.account_number }}</div>
+        <div><label class="form-label">Account Name</label>{{ banking_form.account_name }}</div>
+      </div>
+      <div class="mt-5 flex justify-end"><button type="submit" class="btn-primary text-sm">Save Banking Details</button></div>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<style>
+  .tab-btn { color: #64748b; background: transparent; border: none; cursor: pointer; }
+  .tab-btn.active { background: white; color: #15803d; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+</style>
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.remove('hidden');
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+</script>
+{% endblock %}

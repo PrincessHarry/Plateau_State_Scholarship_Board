@@ -1,0 +1,92 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Review Application{% endblock %}
+{% block page_subtitle %}{{ application.applicant.full_name }} — Score & Recommend{% endblock %}
+
+{% block dashboard_content %}
+<a href="{% url 'dashboard:reviewer_home' %}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary-700 mb-6 block transition-colors">
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+  Back
+</a>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <!-- Applicant summary -->
+  <div class="card">
+    <h3 class="font-semibold text-slate-800 mb-4">Applicant Summary</h3>
+    {% with application.applicant.applicant_profile as p %}
+    <div class="space-y-3 text-sm">
+      <div class="flex justify-between"><span class="text-slate-400">Name</span><span class="font-medium">{{ application.applicant.full_name }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">Institution</span><span class="font-medium">{{ p.institution|default:"—" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">CGPA</span><span class="font-bold text-primary-700">{{ p.cgpa|default:"—" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">Level</span><span class="font-medium">{{ p.current_level|default:"—" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">State</span><span class="font-medium">{{ p.get_state_of_origin_display|default:"—" }}</span></div>
+    </div>
+    {% endwith %}
+    {% if application.personal_statement %}
+    <div class="mt-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
+      <p class="text-xs text-slate-400 mb-1 font-medium uppercase tracking-wide">Personal Statement</p>
+      <p class="text-xs text-slate-600 leading-relaxed">{{ application.personal_statement|truncatewords:80 }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Scoring form -->
+  <div class="card">
+    <h3 class="font-semibold text-slate-800 mb-4">Score & Recommendation</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="space-y-4">
+        <div>
+          <label class="form-label">Academic Score <span class="text-slate-400 font-normal">(0–40)</span></label>
+          {{ form.academic_score }}
+          <p class="text-xs text-slate-400 mt-1">Based on CGPA, institution, and academic achievements</p>
+        </div>
+        <div>
+          <label class="form-label">Financial Need Score <span class="text-slate-400 font-normal">(0–30)</span></label>
+          {{ form.financial_need_score }}
+          <p class="text-xs text-slate-400 mt-1">Based on stated financial need and supporting context</p>
+        </div>
+        <div>
+          <label class="form-label">Character & Conduct Score <span class="text-slate-400 font-normal">(0–30)</span></label>
+          {{ form.merit_score }}
+          <p class="text-xs text-slate-400 mt-1">Based on personal statement quality and career goals</p>
+        </div>
+
+        <!-- Live total -->
+        <div class="p-4 bg-primary-50 rounded-xl border border-primary-200 text-center">
+          <p class="text-xs text-primary-600 uppercase tracking-wide mb-1">Total Score</p>
+          <p class="text-4xl font-bold text-primary-700" id="total-score">0</p>
+          <p class="text-xs text-primary-500">out of 100</p>
+        </div>
+
+        <div>
+          <label class="form-label">Recommendation</label>
+          {{ form.recommendation }}
+        </div>
+        <div>
+          <label class="form-label">Reviewer Comments</label>
+          {{ form.comment }}
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="btn-primary flex-1 justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Review
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function updateTotal() {
+    const a = parseInt(document.querySelector('[name=academic_score]').value) || 0;
+    const n = parseInt(document.querySelector('[name=financial_need_score]').value) || 0;
+    const c = parseInt(document.querySelector('[name=merit_score]').value) || 0;
+    document.getElementById('total-score').textContent = a + n + c;
+  }
+  document.querySelectorAll('[name=academic_score],[name=financial_need_score],[name=merit_score]').forEach(
+    el => el.addEventListener('input', updateTotal)
+  );
+  updateTotal();
+</script>
+{% endblock %}

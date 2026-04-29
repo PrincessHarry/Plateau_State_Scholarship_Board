@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create Account — Plateau State Scholarship Board{% endblock %}
+{% block body %}
+<div class="min-h-screen bg-slate-50 flex">
+  <!-- Left panel -->
+  <div class="hidden lg:flex lg:w-5/12 bg-green-800 flex-col justify-between p-10 relative overflow-hidden">
+    <div class="absolute inset-0" style="background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px;"></div>
+    <div class="absolute -top-16 -right-16 w-72 h-72 bg-green-700/40 rounded-full blur-3xl"></div>
+    <a href="{% url 'landing' %}" class="relative flex items-center gap-3">
+      <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-12 w-12 object-contain" />
+      <div class="leading-tight"><p class="text-[10px] font-bold uppercase tracking-widest text-green-300">Plateau State</p><p class="text-sm font-bold text-white">Scholarship Board</p></div>
+    </a>
+    <div class="relative">
+      <h2 class="font-display text-3xl font-bold text-white leading-snug mb-4">Start Your Scholarship Journey</h2>
+      <p class="text-green-200 text-sm leading-relaxed mb-8">Create a free account in minutes and gain access to all available scholarship opportunities for Plateau State students.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white/10 rounded-xl p-4 text-center"><p class="text-2xl font-bold text-white">500+</p><p class="text-green-300 text-xs mt-1">Students Supported</p></div>
+        <div class="bg-white/10 rounded-xl p-4 text-center"><p class="text-2xl font-bold text-white">18</p><p class="text-green-300 text-xs mt-1">Open Scholarships</p></div>
+      </div>
+    </div>
+    <p class="relative text-green-400 text-xs">{% now "Y" %} Plateau State Scholarship Board</p>
+  </div>
+
+  <!-- Right: form -->
+  <div class="flex-1 flex items-center justify-center p-6 overflow-y-auto">
+    <div class="w-full max-w-lg py-8">
+      <a href="{% url 'landing' %}" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-green-700 transition-colors mb-6">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Home
+      </a>
+      <!-- Mobile logo -->
+      <div class="flex items-center gap-2.5 mb-5 lg:hidden">
+        <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-10 w-10 object-contain" />
+        <div><p class="text-[10px] font-bold uppercase tracking-widest text-green-700">Plateau State</p><p class="text-sm font-bold text-slate-800">Scholarship Board</p></div>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-1">Create Account</h1>
+      <p class="text-slate-400 text-sm mb-6">Fill in your details to get started</p>
+
+      <form method="post" novalidate class="space-y-4" autocomplete="on">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">First Name</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.first_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="form-label">Last Name</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.last_name.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Email Address</label>
+          {{ form.email }}
+          {% if form.email.errors %}<p class="text-red-500 text-xs mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="form-label">Phone Number</label>
+          {{ form.phone_number }}
+          {% if form.phone_number.errors %}<p class="text-red-500 text-xs mt-1">{{ form.phone_number.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">Password</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<p class="text-red-500 text-xs mt-1">{{ form.password1.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="form-label">Confirm Password</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<p class="text-red-500 text-xs mt-1">{{ form.password2.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+        {% if form.non_field_errors %}
+        <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <p class="text-xs text-slate-400">By creating an account you agree to our <a href="#" class="text-green-700 hover:underline">Terms of Service</a> and <a href="#" class="text-green-700 hover:underline">Privacy Policy</a>.</p>
+        <button type="submit" class="btn-primary w-full justify-center py-3 text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          Create Account
+        </button>
+      </form>
+      <p class="text-center text-sm text-slate-400 mt-5">Already have an account? <a href="{% url 'accounts:login' %}" class="text-green-700 font-semibold hover:text-green-800">Sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

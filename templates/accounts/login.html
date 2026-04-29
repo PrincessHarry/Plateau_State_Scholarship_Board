@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static application_tags %}
+{% block title %}Sign In — Plateau State Scholarship Board{% endblock %}
+{% block body %}
+<div class="min-h-screen bg-slate-50 flex">
+  <!-- Left panel -->
+  <div class="hidden lg:flex lg:w-5/12 bg-green-800 flex-col justify-between p-10 relative overflow-hidden">
+    <div class="absolute inset-0" style="background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px;"></div>
+    <div class="absolute -bottom-20 -left-20 w-72 h-72 bg-green-700/50 rounded-full blur-3xl"></div>
+    <a href="{% url 'landing' %}" class="relative flex items-center gap-3">
+      <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-12 w-12 object-contain" />
+      <div class="leading-tight"><p class="text-[10px] font-bold uppercase tracking-widest text-green-300">Plateau State</p><p class="text-sm font-bold text-white">Scholarship Board</p></div>
+    </a>
+    <div class="relative">
+      <h2 class="font-display text-3xl font-bold text-white leading-snug mb-4">Welcome Back</h2>
+      <p class="text-green-200 text-sm leading-relaxed mb-8">Sign in to track your applications, upload documents, and receive updates on your scholarship status.</p>
+      <div class="space-y-3">
+        {% for txt in "Secure, encrypted login|Real-time application tracking|Direct bank payment disbursement"|split:"|" %}
+        <div class="flex items-center gap-2.5">
+          <div class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="text-sm text-green-100">{{ txt }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="relative text-green-400 text-xs">{% now "Y" %} Plateau State Scholarship Board</p>
+  </div>
+
+  <!-- Right: form -->
+  <div class="flex-1 flex items-center justify-center p-6">
+    <div class="w-full max-w-md">
+      <a href="{% url 'landing' %}" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-green-700 transition-colors mb-8">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Home
+      </a>
+      <!-- Mobile logo -->
+      <div class="flex items-center gap-2.5 mb-6 lg:hidden">
+        <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-10 w-10 object-contain" />
+        <div><p class="text-[10px] font-bold uppercase tracking-widest text-green-700">Plateau State</p><p class="text-sm font-bold text-slate-800">Scholarship Board</p></div>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-1">Sign In</h1>
+      <p class="text-slate-400 text-sm mb-7">Enter your credentials to access your account</p>
+
+      <form method="post" novalidate class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="form-label">Email Address</label>
+          {{ form.username }}
+          {% if form.username.errors %}<p class="text-red-500 text-xs mt-1">{{ form.username.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <div class="flex justify-between mb-1.5">
+            <label class="form-label mb-0">Password</label>
+            <a href="#" class="text-xs text-green-700 hover:text-green-800">Forgot password?</a>
+          </div>
+          {{ form.password }}
+          {% if form.password.errors %}<p class="text-red-500 text-xs mt-1">{{ form.password.errors.0 }}</p>{% endif %}
+        </div>
+        {% if form.non_field_errors %}
+        <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <button type="submit" class="btn-primary w-full justify-center py-3 text-sm mt-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Sign In
+        </button>
+      </form>
+      <p class="text-center text-sm text-slate-400 mt-6">Don't have an account? <a href="{% url 'accounts:register' %}" class="text-green-700 font-semibold hover:text-green-800">Create one now</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

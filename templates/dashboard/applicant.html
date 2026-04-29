@@ -1,0 +1,86 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ request.user.first_name }}{% endblock %}
+
+{% block dashboard_content %}
+{% if profile.profile_completion < 80 %}
+<div class="mb-5 p-4 bg-yellow-50 border border-yellow-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <div class="flex items-start gap-2.5">
+    <svg class="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <p class="text-sm text-yellow-800 font-medium">Your profile is {{ profile.profile_completion }}% complete. <a href="{% url 'accounts:profile' %}" class="underline font-semibold">Complete it</a> to apply for scholarships.</p>
+  </div>
+</div>
+{% endif %}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  {% for label, value, color in stats_list %}
+  <div class="card">
+    <p class="text-xs text-slate-400 uppercase tracking-wide mb-1">{{ label }}</p>
+    <p class="text-2xl font-bold {{ color }}">{{ value }}</p>
+  </div>
+  {% empty %}
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Total</p><p class="text-2xl font-bold text-slate-800">{{ stats.total }}</p></div>
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Under Review</p><p class="text-2xl font-bold text-blue-600">{{ stats.under_review }}</p></div>
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Approved</p><p class="text-2xl font-bold text-green-700">{{ stats.approved }}</p></div>
+  <div class="card"><p class="text-xs text-slate-400 uppercase tracking-wide mb-1">Paid</p><p class="text-2xl font-bold text-purple-600">{{ stats.paid }}</p></div>
+  {% endfor %}
+</div>
+
+<div class="grid lg:grid-cols-5 gap-5">
+  <!-- Recent applications -->
+  <div class="lg:col-span-3 card">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-semibold text-slate-800 text-sm">Recent Applications</h3>
+      <a href="{% url 'applications:my_applications' %}" class="text-xs text-green-700 hover:text-green-800 font-medium">View All</a>
+    </div>
+    {% if applications %}
+    <div class="overflow-x-auto">
+      <table class="data-table w-full">
+        <thead><tr><th>Scholarship</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td><p class="font-medium text-slate-800 text-xs">{{ app.scholarship.title|truncatechars:35 }}</p><p class="text-xs text-slate-400">₦{{ app.scholarship.amount|floatformat:0 }}</p></td>
+            <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+            <td class="text-xs text-slate-400">{{ app.created_at|date:"M d, Y" }}</td>
+            <td><a href="{% url 'applications:detail' app.pk %}" class="text-xs text-green-700 font-medium hover:underline">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-10">
+      <svg class="w-10 h-10 text-slate-200 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+      <p class="text-slate-400 text-sm mb-3">No applications yet</p>
+      <a href="{% url 'scholarships:list' %}" class="btn-primary text-xs py-2">Browse Scholarships</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Open scholarships -->
+  <div class="lg:col-span-2 card">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-semibold text-slate-800 text-sm">Open Scholarships</h3>
+      <a href="{% url 'scholarships:list' %}" class="text-xs text-green-700 font-medium hover:underline">See All</a>
+    </div>
+    <div class="space-y-2">
+      {% for s in open_scholarships %}
+      <a href="{% url 'scholarships:detail' s.slug %}" class="flex items-start gap-3 p-3 rounded-xl hover:bg-green-50 border border-transparent hover:border-green-100 transition-all group">
+        <div class="w-8 h-8 rounded-lg bg-green-100 text-green-700 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-800 group-hover:text-green-700 truncate transition-colors">{{ s.title }}</p>
+          <p class="text-xs text-green-700 font-bold">₦{{ s.amount|floatformat:0 }}</p>
+          <p class="text-[10px] text-slate-400">Deadline: {{ s.application_deadline|date:"M d, Y" }}</p>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-slate-400 text-xs text-center py-4">No open scholarships</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
